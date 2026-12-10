@@ -14,7 +14,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import CONCENTRATION_PARTS_PER_MILLION, PERCENTAGE
+from homeassistant.const import PERCENTAGE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -22,6 +22,13 @@ from .const import BATTERY_STATUS_PERCENT
 from .coordinator import RingSmokeConfigEntry, RingSmokeCoordinator
 from .entity import RingSmokeDetectorEntity
 from .ring_api.websocket import is_smoke_only
+
+try:
+    from homeassistant.const import UnitOfRatio
+
+    PARTS_PER_MILLION = UnitOfRatio.PARTS_PER_MILLION
+except ImportError:  # before Home Assistant had UnitOfRatio, which deprecates the constant
+    from homeassistant.const import CONCENTRATION_PARTS_PER_MILLION as PARTS_PER_MILLION
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -114,7 +121,7 @@ class RingCOLevelSensor(RingSmokeDetectorEntity, SensorEntity):
     """Sensor for CO level in parts per million."""
 
     _attr_device_class = SensorDeviceClass.CO
-    _attr_native_unit_of_measurement = CONCENTRATION_PARTS_PER_MILLION
+    _attr_native_unit_of_measurement = PARTS_PER_MILLION
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_translation_key = "co_level"
 
